@@ -1,0 +1,982 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EcoScan USC | SDG 18 &amp; SDG 12 Campus Sustainability Auditor</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Load Inter Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-slate-50 text-slate-900 font-sans antialiased min-h-screen flex flex-col selection:bg-emerald-100 selection:text-emerald-900">
+
+    <!-- Toast Notification Banner (Replaces alert()) -->
+    <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <!-- Top Navigation Bar -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-3">
+            <!-- Brand Identity -->
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-600 to-teal-700 text-white flex items-center justify-center shadow-md shadow-emerald-600/20 shrink-0">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z" />
+                    </svg>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-slate-900">EcoScan <span class="text-emerald-600">USC</span></h1>
+                        <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                            Gemini AI Powered
+                        </span>
+                    </div>
+                    <p class="text-xs text-slate-500">24-Goal Matrix: SDG 18 (Campus Zero-Plastic) &amp; UN SDG 12</p>
+                </div>
+            </div>
+
+            <!-- Action Controls -->
+            <div class="flex items-center gap-2">
+                <button id="openPromptModalBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+                    <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M17.25 6.75L22.5 12l-5.25 5.25m-10.5 0L1.5 12l5.25-5.25m7.5-3l-4.5 16.5" />
+                    </svg>
+                    <span>AI Studio Config</span>
+                </button>
+                <button id="openApiKeyModalBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 transition">
+                    <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 5.25a3 3 0 013 3m3 0a6 6 0 01-7.029 5.912c-.563-.097-1.159.026-1.563.43L10.5 17.25H8.25v2.25H6v2.25H2.25v-2.818c0-.597.237-1.17.659-1.591l6.499-6.499c.404-.404.527-1 .43-1.563A6 6 0 1121.75 8.25z" />
+                    </svg>
+                    <span id="apiKeyStatusText">API Key: Ready</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Grid -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+        <!-- 24-Framework Alignment Banner -->
+        <section class="mb-6 bg-gradient-to-r from-emerald-900 via-teal-900 to-slate-900 rounded-2xl p-5 sm:p-6 text-white shadow-lg">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <div class="space-y-1.5 max-w-3xl">
+                    <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-white/10 text-emerald-200 text-xs font-semibold tracking-wide uppercase">
+                        <span>SDG 18: Campus Waste Reduction &amp; Single-Use Plastic Elimination</span>
+                    </div>
+                    <h2 class="text-xl sm:text-2xl font-bold tracking-tight">Multimodal Campus Zero-Waste &amp; Carbon Auditor</h2>
+                    <p class="text-sm text-emerald-100/90 leading-relaxed">
+                        Snap a photo of packaging or audit student organization event supply lists. Gemini classifies disposal streams (UN SDG 12), flags prohibited single-use plastics (SDG 18), estimates <span class="font-semibold text-white">kg CO₂e</span> emissions, and suggests sustainable alternatives.
+                    </p>
+                </div>
+                <!-- Live Cumulative Metrics -->
+                <div class="grid grid-cols-3 gap-2.5 sm:gap-3 shrink-0">
+                    <div class="bg-white/10 backdrop-blur-sm rounded-xl p-3 border border-white/10 text-center">
+                        <div id="metricTotalScans" class="text-xl sm:text-2xl font-extrabold text-white">0</div>
+                        <div class="text-[11px] text-emerald-200 font-medium">Audits Run</div>
+                    </div>
+                    <div class="bg-white/10 backdrop-blur-sm rounded-xl p-3 border border-white/10 text-center">
+                        <div id="metricPlasticsFlagged" class="text-xl sm:text-2xl font-extrabold text-amber-300">0</div>
+                        <div class="text-[11px] text-emerald-200 font-medium">SUPs Flagged</div>
+                    </div>
+                    <div class="bg-white/10 backdrop-blur-sm rounded-xl p-3 border border-white/10 text-center">
+                        <div id="metricTotalCarbon" class="text-xl sm:text-2xl font-extrabold text-emerald-300">0.00</div>
+                        <div class="text-[11px] text-emerald-200 font-medium">kg CO₂e Tracked</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Two-Column Workspace -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+            <!-- Left Column: Multimodal Input Console (5 cols) -->
+            <section class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <!-- Mode Switcher Tabs -->
+                <div class="grid grid-cols-2 border-b border-slate-200 bg-slate-50/80 p-1.5 gap-1.5">
+                    <button id="tabVisionBtn" type="button" class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold bg-white text-emerald-700 shadow-sm border border-slate-200/80 flex items-center justify-center gap-2 transition">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6.827 6.175A2.31 2.31 0 015.186 7.23c-.38.054-.757.112-1.134.175C2.999 7.58 2.25 8.507 2.25 9.574V18a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9.574c0-1.067-.75-1.994-1.802-2.169a47.865 47.865 0 00-1.134-.175 2.31 2.31 0 01-1.64-1.055l-.822-1.316a2.192 2.192 0 00-1.736-1.039 48.774 48.774 0 00-5.232 0 2.192 2.192 0 00-1.736 1.039l-.821 1.316z" />
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 12.75a4.5 4.5 0 11-9 0 4.5 4.5 0 019 0z" />
+                        </svg>
+                        <span>Visual Scanner</span>
+                    </button>
+                    <button id="tabEventBtn" type="button" class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 flex items-center justify-center gap-2 transition">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h3.75M9 15h3.75M9 18h3.75m3 .75H18a2.25 2.25 0 002.25-2.25V6.108c0-1.135-.845-2.098-1.976-2.192a48.424 48.424 0 00-1.123-.08m-5.801 0c-.065.21-.1.433-.1.664 0 .414.336.75.75.75h4.5a.75.75 0 00.75-.75 2.25 2.25 0 00-.1-.664m-5.8 0A2.251 2.251 0 0113.5 2.25H15c1.012 0 1.867.668 2.15 1.586m-5.8 0c-.376.023-.75.05-1.124.08C9.095 4.01 8.25 4.973 8.25 6.108V8.25m0 0H4.875c-.621 0-1.125.504-1.125 1.125v11.25c0 .621.504 1.125 1.125 1.125h9.75c.621 0 1.125-.504 1.125-1.125V9.375c0-.621-.504-1.125-1.125-1.125H8.25z" />
+                        </svg>
+                        <span>Event &amp; Supply Audit</span>
+                    </button>
+                </div>
+
+                <div class="p-5 space-y-5">
+                    <!-- PANEL 1: Visual Image Scanner -->
+                    <div id="visionPanel" class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-800 mb-1.5">Upload Item or Packaging Photo</label>
+                            <div id="dropZone" class="relative border-2 border-dashed border-slate-300 hover:border-emerald-500 rounded-2xl p-6 text-center transition cursor-pointer bg-slate-50/60 hover:bg-emerald-50/30">
+                                <input id="imageInput" type="file" accept="image/*" class="hidden">
+                                <div id="uploadPlaceholder" class="space-y-2">
+                                    <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-700 mx-auto flex items-center justify-center">
+                                        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
+                                        </svg>
+                                    </div>
+                                    <p class="text-sm font-medium text-slate-700">Tap to upload or capture photo</p>
+                                    <p class="text-xs text-slate-500">Supports PNG, JPG, WEBP (bottles, food containers, e-waste, paper)</p>
+                                </div>
+                                <div id="imagePreviewWrapper" class="hidden space-y-3">
+                                    <img id="imagePreview" src="" alt="Uploaded item preview" class="max-h-56 w-auto mx-auto rounded-xl shadow-sm border border-slate-200 object-contain">
+                                    <button id="clearImageBtn" type="button" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-medium bg-rose-50 text-rose-700 hover:bg-rose-100 transition">
+                                        Remove Photo
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label for="visionContextInput" class="block text-xs font-semibold text-slate-700 mb-1">Optional Context (Location / Condition)</label>
+                            <input id="visionContextInput" type="text" placeholder="e.g., Found at Talamban Campus Canteen, half-filled with iced coffee" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500">
+                        </div>
+                    </div>
+
+                    <!-- PANEL 2: Text / Event & Supply Auditor -->
+                    <div id="eventPanel" class="hidden space-y-4">
+                        <div>
+                            <label for="eventTextInput" class="block text-sm font-semibold text-slate-800 mb-1.5">Describe Item, Vendor Supply List, or Campus Event Plan</label>
+                            <textarea id="eventTextInput" rows="5" placeholder="Describe items in English, Filipino, or Cebuano... e.g., 'We are hosting a 120-student org assembly at USC Talamban and plan to distribute 120 bottled waters, styrofoam lunch packs, and plastic spoons.'" class="w-full px-3.5 py-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 leading-relaxed"></textarea>
+                        </div>
+                    </div>
+
+                    <!-- Quick Test Presets (For Instant Demo & Evaluation) -->
+                    <div class="pt-1 border-t border-slate-100">
+                        <span class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-2">Quick-Test Campus Scenarios</span>
+                        <div class="flex flex-wrap gap-1.5">
+                            <button type="button" data-preset="120 single-use 500ml PET plastic water bottles and polystyrene foam lunch boxes for a student organization seminar at USC Talamban." class="preset-btn text-left px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-100 hover:bg-emerald-50 text-slate-700 hover:text-emerald-800 border border-slate-200/80 transition">
+                                Seminar Plastic Bottles &amp; Styro
+                            </button>
+                            <button type="button" data-preset="Used milk tea polypropylene (PP) cup with plastic sealing film, tapioca pearls left inside, and wide plastic straw." class="preset-btn text-left px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-100 hover:bg-emerald-50 text-slate-700 hover:text-emerald-800 border border-slate-200/80 transition">
+                                Half-Full Milk Tea Cup
+                            </button>
+                            <button type="button" data-preset="Frayed laptop charging adapter, lithium-ion powerbank that is swelling, and old AAA alkaline batteries from lab equipment." class="preset-btn text-left px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-100 hover:bg-emerald-50 text-slate-700 hover:text-emerald-800 border border-slate-200/80 transition">
+                                Swollen Powerbank &amp; E-Waste
+                            </button>
+                            <button type="button" data-preset="Banana leaf wrapped puso (hanging rice), bamboo skewers, and leftover vegetable scraps from a community extension feeding program." class="preset-btn text-left px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-100 hover:bg-emerald-50 text-slate-700 hover:text-emerald-800 border border-slate-200/80 transition">
+                                Puso Leaves &amp; Food Scraps
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Submit Audit Button -->
+                    <button id="runAuditBtn" type="button" class="w-full py-3.5 px-5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white font-semibold text-sm shadow-md shadow-emerald-600/20 flex items-center justify-center gap-2 transition disabled:opacity-60 disabled:cursor-not-allowed">
+                        <svg id="auditBtnIcon" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z" />
+                        </svg>
+                        <span id="auditBtnText">Run Gemini Sustainability Audit</span>
+                    </button>
+                </div>
+            </section>
+
+            <!-- Right Column: Structured Audit Output & Ledger (7 cols) -->
+            <section class="lg:col-span-7 space-y-6">
+
+                <!-- Loading Skeleton State -->
+                <div id="loadingCard" class="hidden bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm text-center space-y-4">
+                    <div class="w-12 h-12 rounded-full border-4 border-emerald-200 border-t-emerald-600 animate-spin mx-auto"></div>
+                    <div class="space-y-1">
+                        <h3 class="text-base font-bold text-slate-900">Analyzing Material Stream &amp; SDG 18 / 12 Alignment...</h3>
+                        <p class="text-xs sm:text-sm text-slate-500">Gemini 3 Flash is evaluating polymer composition, carbon footprint, and USC zero-plastic policies.</p>
+                    </div>
+                </div>
+
+                <!-- Empty Initial State -->
+                <div id="emptyResultCard" class="bg-white rounded-2xl border border-slate-200 p-8 sm:p-10 shadow-sm text-center space-y-4">
+                    <div class="w-14 h-14 rounded-2xl bg-emerald-50 text-emerald-600 mx-auto flex items-center justify-center border border-emerald-100">
+                        <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 13.5l10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75z" />
+                        </svg>
+                    </div>
+                    <div class="max-w-md mx-auto space-y-1.5">
+                        <h3 class="text-base sm:text-lg font-bold text-slate-900">Ready for Sustainability Audit</h3>
+                        <p class="text-xs sm:text-sm text-slate-500 leading-relaxed">
+                            Upload a photo or select one of the quick-test campus scenarios on the left to generate a structured SDG 18 &amp; UN SDG 12 compliance report.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Structured Audit Result Card -->
+                <div id="resultCard" class="hidden bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                    <!-- Result Header -->
+                    <div class="p-5 sm:p-6 border-b border-slate-100 flex flex-wrap items-start justify-between gap-4">
+                        <div class="space-y-1">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span id="resStreamBadge" class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">Recyclable (MRF)</span>
+                                <span id="resSupBadge" class="hidden px-2.5 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-800 border border-rose-200">
+                                    Prohibited Single-Use Plastic Alert
+                                </span>
+                                <span id="resConfidenceBadge" class="px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-600">Confidence: High</span>
+                            </div>
+                            <h3 id="resItemName" class="text-xl font-extrabold text-slate-900 pt-1">Item Name</h3>
+                            <p id="resMaterial" class="text-xs sm:text-sm text-slate-500 font-medium">Material Composition</p>
+                        </div>
+
+                        <!-- Sustainability Score & Carbon Pill -->
+                        <div class="flex items-center gap-3">
+                            <div class="bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-right">
+                                <div class="text-[11px] font-semibold uppercase text-slate-400">Est. Carbon</div>
+                                <div class="text-base font-extrabold text-slate-900"><span id="resCarbon">0.00</span> <span class="text-xs font-semibold text-slate-500">kg CO₂e</span></div>
+                            </div>
+                            <div class="bg-emerald-50 border border-emerald-200 rounded-xl px-3.5 py-2 text-center">
+                                <div class="text-[11px] font-semibold uppercase text-emerald-700">Eco Score</div>
+                                <div class="text-base font-extrabold text-emerald-800"><span id="resScore">0</span><span class="text-xs font-semibold">/100</span></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Result Body -->
+                    <div class="p-5 sm:p-6 space-y-5">
+                        <!-- Executive Summary -->
+                        <div class="bg-slate-50 rounded-xl p-4 border border-slate-200/70">
+                            <p id="resSummary" class="text-sm text-slate-700 leading-relaxed"></p>
+                        </div>
+
+                        <!-- 24-Framework Alignment Tags -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div class="p-4 rounded-xl border border-blue-100 bg-blue-50/40 space-y-2">
+                                <span class="text-xs font-bold uppercase tracking-wider text-blue-800 flex items-center gap-1.5">
+                                    <span class="w-2 h-2 rounded-full bg-blue-600"></span>
+                                    UN SDGs (1–17 Alignment)
+                                </span>
+                                <div id="resSdgTags" class="flex flex-wrap gap-1.5"></div>
+                            </div>
+                            <div class="p-4 rounded-xl border border-emerald-100 bg-emerald-50/40 space-y-2">
+                                <span class="text-xs font-bold uppercase tracking-wider text-emerald-800 flex items-center gap-1.5">
+                                    <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
+                                    USC Priority Goals (18–24 Alignment)
+                                </span>
+                                <div id="resUscTags" class="flex flex-wrap gap-1.5"></div>
+                            </div>
+                        </div>
+
+                        <!-- Actionable Campus / Community Steps -->
+                        <div class="space-y-2.5">
+                            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500">Recommended Action Plan (USC Zero-Plastic &amp; Cebu LGU Protocol)</h4>
+                            <ul id="resActionSteps" class="space-y-2"></ul>
+                        </div>
+
+                        <!-- Localized Cebuano Eco-Tip -->
+                        <div class="rounded-xl bg-amber-50/80 border border-amber-200/80 p-4 flex items-start gap-3">
+                            <div class="w-8 h-8 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center shrink-0 mt-0.5 font-bold text-xs">
+                                CEB
+                            </div>
+                            <div>
+                                <div class="text-xs font-bold text-amber-900">Localized Community Guidance (Cebuano)</div>
+                                <p id="resCebuanoTip" class="text-xs sm:text-sm text-amber-800 mt-0.5 leading-relaxed"></p>
+                            </div>
+                        </div>
+
+                        <!-- Export Actions -->
+                        <div class="pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+                            <span class="text-xs text-slate-400">Logged automatically to session ledger</span>
+                            <div class="flex items-center gap-2">
+                                <button id="copyReportBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M15.666 3.888A2.25 2.25 0 0013.5 2.25h-3c-1.03 0-1.9.693-2.166 1.638m7.332 0c.055.194.084.4.084.612v0a.75.75 0 01-.75.75H9a.75.75 0 01-.75-.75v0c0-.212.03-.418.084-.612m7.332 0c.646.049 1.288.11 1.927.184 1.1.128 1.907 1.077 1.907 2.185V19.5a2.25 2.25 0 01-2.25 2.25H6.75A2.25 2.25 0 014.5 19.5V6.257c0-1.108.806-2.057 1.907-2.185a48.208 48.208 0 011.927-.184" />
+                                    </svg>
+                                    <span>Copy Summary</span>
+                                </button>
+                                <button id="downloadCsvBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white transition">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
+                                    </svg>
+                                    <span>Export CSV Ledger</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Audit History Ledger -->
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                    <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+                        <div>
+                            <h3 class="text-sm font-bold text-slate-900">Campus Audit History Ledger</h3>
+                            <p class="text-xs text-slate-500">Saved locally for sustainability reporting</p>
+                        </div>
+                        <button id="clearHistoryBtn" type="button" class="text-xs font-medium text-slate-400 hover:text-rose-600 transition">
+                            Clear Ledger
+                        </button>
+                    </div>
+                    <div id="historyList" class="divide-y divide-slate-100 max-h-72 overflow-y-auto">
+                        <div class="p-6 text-center text-xs text-slate-400">No audits recorded yet in this session.</div>
+                    </div>
+                </div>
+
+            </section>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+            <p>EcoScan USC &bull; Built with Google AI Studio (<code class="text-emerald-700 font-semibold">gemini-3-flash-preview</code>)</p>
+            <p>24-Goal Framework: SDG 18 (Campus Waste Reduction &amp; Single-Use Plastic Elimination) &amp; UN SDG 12</p>
+        </div>
+    </footer>
+
+    <!-- Modal 1: Optional API Key Configuration (For External Deployment) -->
+    <div id="apiKeyModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200 space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="text-base font-bold text-slate-900">Google AI Studio API Key</h3>
+                <button type="button" class="close-modal text-slate-400 hover:text-slate-700 p-1">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+            <p class="text-xs text-slate-600 leading-relaxed">
+                Inside the preview environment, authentication is handled automatically. If you deploy this repository to GitHub Pages, Vercel, or Netlify, paste your Google AI Studio API key below (stored only in your browser's <code class="bg-slate-100 px-1 rounded">localStorage</code>).
+            </p>
+            <div>
+                <label for="customApiKeyInput" class="block text-xs font-semibold text-slate-700 mb-1">Gemini API Key (Optional Override)</label>
+                <input id="customApiKeyInput" type="password" placeholder="AIzaSy..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            </div>
+            <div class="flex items-center justify-end gap-2 pt-2">
+                <button id="clearApiKeyBtn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100">Reset Default</button>
+                <button id="saveApiKeyBtn" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white">Save Key</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal 2: Google AI Studio Prompt, Parameter & Schema Inspector -->
+    <div id="promptModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-2xl w-full p-6 shadow-xl border border-slate-200 space-y-4 max-h-[85vh] flex flex-col">
+            <div class="flex items-center justify-between shrink-0">
+                <div>
+                    <h3 class="text-base font-bold text-slate-900">Google AI Studio Configuration, Parameters &amp; Schema</h3>
+                    <p class="text-xs text-slate-500">Model: <code class="text-emerald-700 font-semibold">gemini-3-flash-preview</code> &bull; Temp: 0.2 &bull; Top-K: 40 &bull; Top-P: 0.95</p>
+                </div>
+                <button type="button" class="close-modal text-slate-400 hover:text-slate-700 p-1">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+            <div class="overflow-y-auto space-y-3 text-xs font-mono bg-slate-900 text-slate-100 p-4 rounded-xl leading-relaxed">
+                <div class="text-emerald-400 font-bold">// Generation Parameters &amp; Safety Thresholds</div>
+                <p class="text-slate-300">Temperature: 0.2 | Top-K: 40 | Top-P: 0.95 | Safety: Hate Speech (Medium), Harassment (Medium), Sexual Content (Low), Dangerous Content (Medium)</p>
+                <div class="text-emerald-400 font-bold pt-2">// System Instruction</div>
+                <p id="inspectorSystemPrompt" class="whitespace-pre-wrap text-slate-300"></p>
+                <div class="text-emerald-400 font-bold pt-2">// Response Schema (OpenAPI JSON)</div>
+                <pre id="inspectorSchema" class="whitespace-pre-wrap text-amber-200"></pre>
+            </div>
+            <div class="flex justify-end shrink-0">
+                <button type="button" class="close-modal px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-800">Close Inspector</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // =========================================================================
+        // 1. CONFIGURATION & GEMINI API CONSTANTS
+        // =========================================================================
+        const apiKey = ""; // Leave empty string for runtime injection
+        const GEMINI_MODEL = "gemini-3-flash-preview";
+
+        const SYSTEM_INSTRUCTION = `You are EcoScan USC, an expert Sustainability & Waste Management Auditor for the University of San Carlos (USC) and local communities in Cebu, Philippines.
+Your mission is to evaluate waste items, packaging, e-waste, or campus event supply plans against the 24-Goal Sustainability Framework:
+- Primary Focus: SDG 18 (Campus Waste Reduction & Single-Use Plastic Elimination) and UN SDG 12 (Responsible Consumption and Production), alongside UN SDG 11, UN SDG 13, UN SDG 14, and UN SDG 6.
+- Supporting USC Laudato Si' Priority Action Goals: Response to the Cry of the Earth, Response to the Cry of the Poor, Ecological Economics, Adoption of Sustainable Lifestyles, Ecological Education, Ecological Spirituality, and Community Resilience and Empowerment.
+
+Rules:
+1. Classify the primary disposal stream strictly into one of the allowed enum categories.
+2. Flag singleUsePlasticDetected as true if single-use plastics (PET bottles, plastic straws, styrofoam/polystyrene, plastic cutlery, thin shopping bags, or plastic cup lids/films) are present.
+3. Provide realistic, conservative carbon footprint estimates in kg CO2e (e.g., single PET bottle ~0.08 kg CO2e; 120-person plastic event ~18.5 kg CO2e).
+4. Provide 3 concrete, actionable steps tailored to USC campuses (Talamban/Downtown) and Cebu City solid waste ordinances (segregation at source, rinsing recyclables, MRF drop-off, e-waste collection drives, and biodegradable/reusable supplier alternatives).
+5. Provide a warm, practical 1-2 sentence community tip in natural Cebuano (Bisaya) with brief English clarity if needed.
+6. If an uploaded image is blurry or ambiguous, set confidenceLevel to "Low" and note what needs clarification in the executiveSummary.`;
+
+        const RESPONSE_SCHEMA = {
+            type: "OBJECT",
+            properties: {
+                itemName: { type: "STRING" },
+                materialComposition: { type: "STRING" },
+                disposalStream: {
+                    type: "STRING",
+                    enum: [
+                        "Recyclable (MRF)",
+                        "Biodegradable / Compostable",
+                        "Residual Waste",
+                        "Special / E-Waste",
+                        "Prohibited Single-Use Plastic"
+                    ]
+                },
+                singleUsePlasticDetected: { type: "BOOLEAN" },
+                estimatedCarbonKgCO2e: { type: "NUMBER" },
+                sustainabilityScore: { type: "INTEGER" },
+                confidenceLevel: {
+                    type: "STRING",
+                    enum: ["High", "Medium", "Low"]
+                },
+                unSdgTags: {
+                    type: "ARRAY",
+                    items: { type: "STRING" }
+                },
+                uscPriorityGoalTags: {
+                    type: "ARRAY",
+                    items: { type: "STRING" }
+                },
+                actionableSteps: {
+                    type: "ARRAY",
+                    items: { type: "STRING" }
+                },
+                cebuanoEcoTip: { type: "STRING" },
+                executiveSummary: { type: "STRING" }
+            },
+            required: [
+                "itemName",
+                "materialComposition",
+                "disposalStream",
+                "singleUsePlasticDetected",
+                "estimatedCarbonKgCO2e",
+                "sustainabilityScore",
+                "confidenceLevel",
+                "unSdgTags",
+                "uscPriorityGoalTags",
+                "actionableSteps",
+                "cebuanoEcoTip",
+                "executiveSummary"
+            ]
+        };
+
+        // =========================================================================
+        // 2. APPLICATION STATE
+        // =========================================================================
+        let activeTab = "vision"; // "vision" | "event"
+        let uploadedImageBase64 = null;
+        let uploadedImageMime = null;
+        let latestAuditResult = null;
+        let auditHistory = JSON.parse(localStorage.getItem("ecoscan_usc_history") || "[]");
+        let customApiKey = localStorage.getItem("ecoscan_usc_api_key") || "";
+
+        // =========================================================================
+        // 3. DOM ELEMENT REFERENCES
+        // =========================================================================
+        const tabVisionBtn = document.getElementById("tabVisionBtn");
+        const tabEventBtn = document.getElementById("tabEventBtn");
+        const visionPanel = document.getElementById("visionPanel");
+        const eventPanel = document.getElementById("eventPanel");
+        const dropZone = document.getElementById("dropZone");
+        const imageInput = document.getElementById("imageInput");
+        const uploadPlaceholder = document.getElementById("uploadPlaceholder");
+        const imagePreviewWrapper = document.getElementById("imagePreviewWrapper");
+        const imagePreview = document.getElementById("imagePreview");
+        const clearImageBtn = document.getElementById("clearImageBtn");
+        const visionContextInput = document.getElementById("visionContextInput");
+        const eventTextInput = document.getElementById("eventTextInput");
+        const runAuditBtn = document.getElementById("runAuditBtn");
+        const auditBtnText = document.getElementById("auditBtnText");
+        const loadingCard = document.getElementById("loadingCard");
+        const emptyResultCard = document.getElementById("emptyResultCard");
+        const resultCard = document.getElementById("resultCard");
+
+        // =========================================================================
+        // 4. UI HELPERS & TOAST NOTIFICATIONS
+        // =========================================================================
+        function showToast(message, type = "info") {
+            const container = document.getElementById("toastContainer");
+            const toast = document.createElement("div");
+            const styles = {
+                info: "bg-slate-900 text-white border-slate-700",
+                success: "bg-emerald-800 text-white border-emerald-600",
+                error: "bg-rose-800 text-white border-rose-600"
+            };
+            toast.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg border text-xs sm:text-sm font-medium transition-all duration-300 ${styles[type] || styles.info}`;
+            toast.textContent = message;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.classList.add("opacity-0", "translate-y-2");
+                setTimeout(() => toast.remove(), 300);
+            }, 3600);
+        }
+
+        function switchTab(mode) {
+            activeTab = mode;
+            if (mode === "vision") {
+                tabVisionBtn.className = "py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold bg-white text-emerald-700 shadow-sm border border-slate-200/80 flex items-center justify-center gap-2 transition";
+                tabEventBtn.className = "py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 flex items-center justify-center gap-2 transition";
+                visionPanel.classList.remove("hidden");
+                eventPanel.classList.add("hidden");
+            } else {
+                tabEventBtn.className = "py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold bg-white text-emerald-700 shadow-sm border border-slate-200/80 flex items-center justify-center gap-2 transition";
+                tabVisionBtn.className = "py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 flex items-center justify-center gap-2 transition";
+                eventPanel.classList.remove("hidden");
+                visionPanel.classList.add("hidden");
+            }
+        }
+
+        // =========================================================================
+        // 5. IMAGE UPLOAD & PROCESSING
+        // =========================================================================
+        function handleImageFile(file) {
+            if (!file || !file.type.startsWith("image/")) {
+                showToast("Please select a valid image file (PNG, JPG, WEBP).", "error");
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const dataUrl = e.target.result;
+                uploadedImageMime = file.type;
+                uploadedImageBase64 = dataUrl.split(",")[1];
+                imagePreview.src = dataUrl;
+                uploadPlaceholder.classList.add("hidden");
+                imagePreviewWrapper.classList.remove("hidden");
+                showToast("Photo loaded. Ready for Gemini multimodal audit.", "success");
+            };
+            reader.onerror = () => {
+                showToast("Failed to read image file. Please try again.", "error");
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function resetUploadedImage(e) {
+            if (e) e.stopPropagation();
+            uploadedImageBase64 = null;
+            uploadedImageMime = null;
+            imageInput.value = "";
+            imagePreview.src = "";
+            imagePreviewWrapper.classList.add("hidden");
+            uploadPlaceholder.classList.remove("hidden");
+        }
+
+        // =========================================================================
+        // 6. GEMINI API CLIENT WITH EXPONENTIAL BACKOFF
+        // =========================================================================
+        async function callGeminiWithBackoff(payload, maxRetries = 4) {
+            const effectiveKey = (customApiKey || apiKey).trim();
+            const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${effectiveKey}`;
+            let delay = 1000;
+
+            for (let attempt = 0; attempt <= maxRetries; attempt++) {
+                try {
+                    const response = await fetch(endpoint, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify(payload)
+                    });
+
+                    if (response.ok) {
+                        return await response.json();
+                    }
+
+                    if ((response.status === 429 || response.status >= 500) && attempt < maxRetries) {
+                        await new Promise((resolve) => setTimeout(resolve, delay));
+                        delay *= 2;
+                        continue;
+                    }
+
+                    const errorText = await response.text();
+                    throw new Error(`Gemini API Error (${response.status}): ${errorText}`);
+                } catch (err) {
+                    if (attempt === maxRetries) {
+                        throw err;
+                    }
+                    await new Promise((resolve) => setTimeout(resolve, delay));
+                    delay *= 2;
+                }
+            }
+        }
+
+        async function executeSustainabilityAudit() {
+            const parts = [];
+
+            if (activeTab === "vision") {
+                if (!uploadedImageBase64) {
+                    showToast("Please upload a photo first, or switch to Event & Supply Audit.", "error");
+                    return;
+                }
+                const extraContext = visionContextInput.value.trim();
+                parts.push({
+                    text: extraContext
+                        ? `Analyze this image for campus waste segregation (SDG 12) and single-use plastic elimination (SDG 18), carbon impact, and USC priority alignment. Additional context: ${extraContext}`
+                        : "Analyze this image for campus waste segregation (SDG 12) and single-use plastic elimination (SDG 18), carbon impact, and USC priority alignment."
+                });
+                parts.push({
+                    inlineData: {
+                        mimeType: uploadedImageMime,
+                        data: uploadedImageBase64
+                    }
+                });
+            } else {
+                const scenarioText = eventTextInput.value.trim();
+                if (!scenarioText) {
+                    showToast("Please describe an item or campus event supply plan to audit.", "error");
+                    return;
+                }
+                parts.push({
+                    text: `Audit this campus item or event supply plan for SDG 18 (Campus Waste Reduction & Single-Use Plastic Elimination) and UN SDG 12 compliance, carbon footprint, and biodegradable alternatives:\n\n${scenarioText}`
+                });
+            }
+
+            // Set Loading UI
+            runAuditBtn.disabled = true;
+            auditBtnText.textContent = "Auditing with Gemini...";
+            emptyResultCard.classList.add("hidden");
+            resultCard.classList.add("hidden");
+            loadingCard.classList.remove("hidden");
+
+            const payload = {
+                contents: [{ role: "user", parts }],
+                systemInstruction: {
+                    parts: [{ text: SYSTEM_INSTRUCTION }]
+                },
+                generationConfig: {
+                    temperature: 0.2,
+                    topK: 40,
+                    topP: 0.95,
+                    responseMimeType: "application/json",
+                    responseSchema: RESPONSE_SCHEMA
+                },
+                safetySettings: [
+                    { category: "HARM_CATEGORY_HATE_SPEECH", threshold: "BLOCK_MEDIUM_AND_ABOVE" },
+                    { category: "HARM_CATEGORY_HARASSMENT", threshold: "BLOCK_MEDIUM_AND_ABOVE" },
+                    { category: "HARM_CATEGORY_SEXUALLY_EXPLICIT", threshold: "BLOCK_LOW_AND_ABOVE" },
+                    { category: "HARM_CATEGORY_DANGEROUS_CONTENT", threshold: "BLOCK_MEDIUM_AND_ABOVE" }
+                ]
+            };
+
+            try {
+                const apiResponse = await callGeminiWithBackoff(payload);
+                const rawJsonText = apiResponse?.candidates?.[0]?.content?.parts?.[0]?.text;
+                if (!rawJsonText) {
+                    throw new Error("Empty response received from Gemini API.");
+                }
+
+                const parsedAudit = JSON.parse(rawJsonText);
+                latestAuditResult = {
+                    ...parsedAudit,
+                    timestamp: new Date().toISOString(),
+                    mode: activeTab
+                };
+
+                renderAuditResult(latestAuditResult);
+                saveAuditToHistory(latestAuditResult);
+                showToast("Sustainability audit completed!", "success");
+            } catch (error) {
+                console.error("Audit failure:", error);
+                loadingCard.classList.add("hidden");
+                emptyResultCard.classList.remove("hidden");
+                showToast("Audit failed. Check network or API key configuration.", "error");
+            } finally {
+                runAuditBtn.disabled = false;
+                auditBtnText.textContent = "Run Gemini Sustainability Audit";
+            }
+        }
+
+        // =========================================================================
+        // 7. RENDERING & LEDGER MANAGEMENT
+        // =========================================================================
+        function getStreamBadgeStyle(stream) {
+            if (stream.includes("Recyclable")) return "bg-emerald-100 text-emerald-800 border border-emerald-200";
+            if (stream.includes("Biodegradable")) return "bg-lime-100 text-lime-800 border border-lime-200";
+            if (stream.includes("Special") || stream.includes("E-Waste")) return "bg-amber-100 text-amber-800 border border-amber-200";
+            if (stream.includes("Prohibited")) return "bg-rose-100 text-rose-800 border border-rose-200";
+            return "bg-slate-200 text-slate-800 border border-slate-300";
+        }
+
+        function renderAuditResult(data) {
+            loadingCard.classList.add("hidden");
+            emptyResultCard.classList.add("hidden");
+            resultCard.classList.remove("hidden");
+
+            const streamBadge = document.getElementById("resStreamBadge");
+            streamBadge.textContent = data.disposalStream;
+            streamBadge.className = `px-3 py-1 rounded-full text-xs font-bold ${getStreamBadgeStyle(data.disposalStream)}`;
+
+            const supBadge = document.getElementById("resSupBadge");
+            if (data.singleUsePlasticDetected) {
+                supBadge.classList.remove("hidden");
+            } else {
+                supBadge.classList.add("hidden");
+            }
+
+            document.getElementById("resConfidenceBadge").textContent = `Confidence: ${data.confidenceLevel}`;
+            document.getElementById("resItemName").textContent = data.itemName;
+            document.getElementById("resMaterial").textContent = `Composition: ${data.materialComposition}`;
+            document.getElementById("resCarbon").textContent = Number(data.estimatedCarbonKgCO2e || 0).toFixed(2);
+            document.getElementById("resScore").textContent = data.sustainabilityScore;
+            document.getElementById("resSummary").textContent = data.executiveSummary;
+
+            // Render UN SDG Tags
+            const sdgContainer = document.getElementById("resSdgTags");
+            sdgContainer.innerHTML = "";
+            (data.unSdgTags || []).forEach((tag) => {
+                const pill = document.createElement("span");
+                pill.className = "px-2.5 py-1 rounded-lg text-xs font-semibold bg-blue-100/80 text-blue-900";
+                pill.textContent = tag;
+                sdgContainer.appendChild(pill);
+            });
+
+            // Render USC Priority Tags
+            const uscContainer = document.getElementById("resUscTags");
+            uscContainer.innerHTML = "";
+            (data.uscPriorityGoalTags || []).forEach((tag) => {
+                const pill = document.createElement("span");
+                pill.className = "px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-100/80 text-emerald-900";
+                pill.textContent = tag;
+                uscContainer.appendChild(pill);
+            });
+
+            // Render Actionable Steps
+            const stepsList = document.getElementById("resActionSteps");
+            stepsList.innerHTML = "";
+            (data.actionableSteps || []).forEach((step, idx) => {
+                const li = document.createElement("li");
+                li.className = "flex items-start gap-2.5 text-xs sm:text-sm text-slate-700 bg-slate-50/80 p-3 rounded-xl border border-slate-100";
+                li.innerHTML = `<span class="w-5 h-5 rounded-full bg-emerald-600 text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">${idx + 1}</span><span>${escapeHtml(step)}</span>`;
+                stepsList.appendChild(li);
+            });
+
+            document.getElementById("resCebuanoTip").textContent = data.cebuanoEcoTip;
+        }
+
+        function escapeHtml(str) {
+            const div = document.createElement("div");
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        function saveAuditToHistory(audit) {
+            auditHistory.unshift(audit);
+            if (auditHistory.length > 30) {
+                auditHistory = auditHistory.slice(0, 30);
+            }
+            localStorage.setItem("ecoscan_usc_history", JSON.stringify(auditHistory));
+            updateMetricsAndHistoryUI();
+        }
+
+        function updateMetricsAndHistoryUI() {
+            const totalScans = auditHistory.length;
+            const supCount = auditHistory.filter((item) => item.singleUsePlasticDetected).length;
+            const totalCarbon = auditHistory.reduce((acc, item) => acc + (Number(item.estimatedCarbonKgCO2e) || 0), 0);
+
+            document.getElementById("metricTotalScans").textContent = totalScans;
+            document.getElementById("metricPlasticsFlagged").textContent = supCount;
+            document.getElementById("metricTotalCarbon").textContent = totalCarbon.toFixed(2);
+
+            const historyList = document.getElementById("historyList");
+            if (auditHistory.length === 0) {
+                historyList.innerHTML = `<div class="p-6 text-center text-xs text-slate-400">No audits recorded yet in this session.</div>`;
+                return;
+            }
+
+            historyList.innerHTML = "";
+            auditHistory.forEach((entry, index) => {
+                const row = document.createElement("div");
+                row.className = "px-5 py-3.5 hover:bg-slate-50 transition flex items-center justify-between gap-3 cursor-pointer";
+                const timeStr = new Date(entry.timestamp).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+                row.innerHTML = `
+                    <div class="min-w-0">
+                        <div class="text-xs sm:text-sm font-semibold text-slate-800 truncate">${escapeHtml(entry.itemName)}</div>
+                        <div class="text-[11px] text-slate-500 flex items-center gap-2 mt-0.5">
+                            <span>${escapeHtml(entry.disposalStream)}</span>
+                            <span>&bull;</span>
+                            <span>${Number(entry.estimatedCarbonKgCO2e || 0).toFixed(2)} kg CO₂e</span>
+                            <span>&bull;</span>
+                            <span>${timeStr}</span>
+                        </div>
+                    </div>
+                    <span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-50 text-emerald-700 shrink-0">
+                        ${entry.sustainabilityScore}/100
+                    </span>
+                `;
+                row.addEventListener("click", () => {
+                    latestAuditResult = auditHistory[index];
+                    renderAuditResult(latestAuditResult);
+                });
+                historyList.appendChild(row);
+            });
+        }
+
+        // =========================================================================
+        // 8. EXPORT & CLIPBOARD UTILITIES
+        // =========================================================================
+        function copySummaryToClipboard() {
+            if (!latestAuditResult) return;
+            const d = latestAuditResult;
+            const formattedText = [
+                `ECOSCAN USC SUSTAINABILITY AUDIT REPORT (SDG 18 & UN SDG 12)`,
+                `Item/Plan: ${d.itemName}`,
+                `Material: ${d.materialComposition}`,
+                `Disposal Stream: ${d.disposalStream}`,
+                `Single-Use Plastic Flagged: ${d.singleUsePlasticDetected ? "YES" : "NO"}`,
+                `Estimated Carbon: ${Number(d.estimatedCarbonKgCO2e).toFixed(2)} kg CO2e | Eco Score: ${d.sustainabilityScore}/100`,
+                `UN SDGs: ${(d.unSdgTags || []).join(", ")}`,
+                `USC Priority Goals: ${(d.uscPriorityGoalTags || []).join(", ")}`,
+                `Action Plan:\n${(d.actionableSteps || []).map((s, i) => `  ${i + 1}. ${s}`).join("\n")}`,
+                `Cebuano Eco Tip: ${d.cebuanoEcoTip}`
+            ].join("\n");
+
+            const tempTextarea = document.createElement("textarea");
+            tempTextarea.value = formattedText;
+            document.body.appendChild(tempTextarea);
+            tempTextarea.select();
+            try {
+                document.execCommand("copy");
+                showToast("Audit summary copied to clipboard!", "success");
+            } catch (err) {
+                showToast("Unable to copy summary.", "error");
+            }
+            document.body.removeChild(tempTextarea);
+        }
+
+        function exportLedgerToCsv() {
+            if (auditHistory.length === 0) {
+                showToast("No audit records available to export.", "error");
+                return;
+            }
+            const headers = ["Timestamp", "Item_Name", "Material", "Disposal_Stream", "Single_Use_Plastic", "Carbon_kg_CO2e", "Eco_Score", "UN_SDGs", "USC_Priority_Goals"];
+            const rows = auditHistory.map((item) => [
+                item.timestamp,
+                `"${(item.itemName || "").replace(/"/g, '""')}"`,
+                `"${(item.materialComposition || "").replace(/"/g, '""')}"`,
+                `"${(item.disposalStream || "").replace(/"/g, '""')}"`,
+                item.singleUsePlasticDetected ? "Yes" : "No",
+                Number(item.estimatedCarbonKgCO2e || 0).toFixed(2),
+                item.sustainabilityScore,
+                `"${(item.unSdgTags || []).join("; ")}"`,
+                `"${(item.uscPriorityGoalTags || []).join("; ")}"`
+            ]);
+
+            const csvContent = [headers.join(","), ...rows.map((r) => r.join(","))].join("\n");
+            const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement("a");
+            link.href = url;
+            link.download = `EcoScan_USC_Audit_Ledger_${new Date().toISOString().slice(0, 10)}.csv`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+            showToast("CSV audit ledger downloaded.", "success");
+        }
+
+        // =========================================================================
+        // 9. EVENT LISTENERS & INITIALIZATION
+        // =========================================================================
+        tabVisionBtn.addEventListener("click", () => switchTab("vision"));
+        tabEventBtn.addEventListener("click", () => switchTab("event"));
+
+        dropZone.addEventListener("click", () => imageInput.click());
+        dropZone.addEventListener("dragover", (e) => {
+            e.preventDefault();
+            dropZone.classList.add("border-emerald-500", "bg-emerald-50/40");
+        });
+        dropZone.addEventListener("dragleave", () => {
+            dropZone.classList.remove("border-emerald-500", "bg-emerald-50/40");
+        });
+        dropZone.addEventListener("drop", (e) => {
+            e.preventDefault();
+            dropZone.classList.remove("border-emerald-500", "bg-emerald-50/40");
+            if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+                handleImageFile(e.dataTransfer.files[0]);
+            }
+        });
+
+        imageInput.addEventListener("change", (e) => {
+            if (e.target.files && e.target.files[0]) {
+                handleImageFile(e.target.files[0]);
+            }
+        });
+
+        clearImageBtn.addEventListener("click", resetUploadedImage);
+
+        document.querySelectorAll(".preset-btn").forEach((btn) => {
+            btn.addEventListener("click", () => {
+                switchTab("event");
+                eventTextInput.value = btn.getAttribute("data-preset");
+                showToast("Preset scenario loaded. Click 'Run Gemini Sustainability Audit'.", "info");
+            });
+        });
+
+        runAuditBtn.addEventListener("click", executeSustainabilityAudit);
+        document.getElementById("copyReportBtn").addEventListener("click", copySummaryToClipboard);
+        document.getElementById("downloadCsvBtn").addEventListener("click", exportLedgerToCsv);
+
+        document.getElementById("clearHistoryBtn").addEventListener("click", () => {
+            auditHistory = [];
+            localStorage.removeItem("ecoscan_usc_history");
+            updateMetricsAndHistoryUI();
+            showToast("Audit history ledger cleared.", "info");
+        });
+
+        // Modals handling
+        const apiKeyModal = document.getElementById("apiKeyModal");
+        const promptModal = document.getElementById("promptModal");
+        const customApiKeyInput = document.getElementById("customApiKeyInput");
+        const apiKeyStatusText = document.getElementById("apiKeyStatusText");
+
+        function updateApiKeyStatus() {
+            apiKeyStatusText.textContent = customApiKey ? "API Key: Custom" : "API Key: Ready";
+        }
+
+        document.getElementById("openApiKeyModalBtn").addEventListener("click", () => {
+            customApiKeyInput.value = customApiKey;
+            apiKeyModal.classList.remove("hidden");
+        });
+
+        document.getElementById("saveApiKeyBtn").addEventListener("click", () => {
+            customApiKey = customApiKeyInput.value.trim();
+            if (customApiKey) {
+                localStorage.setItem("ecoscan_usc_api_key", customApiKey);
+                showToast("Custom Gemini API key saved locally.", "success");
+            } else {
+                localStorage.removeItem("ecoscan_usc_api_key");
+                showToast("Reverted to default runtime API key.", "info");
+            }
+            updateApiKeyStatus();
+            apiKeyModal.classList.add("hidden");
+        });
+
+        document.getElementById("clearApiKeyBtn").addEventListener("click", () => {
+            customApiKey = "";
+            customApiKeyInput.value = "";
+            localStorage.removeItem("ecoscan_usc_api_key");
+            updateApiKeyStatus();
+            showToast("Custom API key removed.", "info");
+        });
+
+        document.getElementById("openPromptModalBtn").addEventListener("click", () => {
+            document.getElementById("inspectorSystemPrompt").textContent = SYSTEM_INSTRUCTION;
+            document.getElementById("inspectorSchema").textContent = JSON.stringify(RESPONSE_SCHEMA, null, 2);
+            promptModal.classList.remove("hidden");
+        });
+
+        document.querySelectorAll(".close-modal").forEach((btn) => {
+            btn.addEventListener("click", () => {
+                apiKeyModal.classList.add("hidden");
+                promptModal.classList.add("hidden");
+            });
+        });
+
+        // Initialize UI on Load
+        window.addEventListener("DOMContentLoaded", () => {
+            updateApiKeyStatus();
+            updateMetricsAndHistoryUI();
+        });
+    </script>
+</body>
+</html>
